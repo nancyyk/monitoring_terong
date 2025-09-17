@@ -54,15 +54,15 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-      <!-- Kelembapan Tanah -->
+      <!-- Kelembapan Tanah (Statis dari API) -->
       <div class="bg-white rounded-xl shadow p-6">
         <h2 class="font-bold text-purple-main mb-2">Kelembapan Tanah</h2>
-        <div class="text-5xl font-bold text-purple-main mb-2">75%</div>
+        <div id="kelembapanPersen" class="text-5xl font-bold text-purple-main mb-2">--%</div>
         <div class="w-full h-2 bg-purple-light/30 rounded mb-2">
-          <div class="h-2 bg-purple-main rounded" style="width:75%"></div>
+          <div id="kelembapanBar" class="h-2 bg-purple-main rounded" style="width:0%"></div>
         </div>
         <div class="flex justify-between text-sm">
-          <span>Status: <span class="text-green-600 font-semibold">Optimal</span></span>
+          <span>Status: <span id="kelembapanStatus" class="text-green-600 font-semibold">--</span></span>
           <span>Target: 70% - 80%</span>
         </div>
       </div>
@@ -155,6 +155,41 @@
 
     document.querySelector('main h1').textContent = `Dashboard Monitoring Terong`;
     document.querySelector('main p').textContent = `${plant.name} ~ Jenis: ${plant.type} ~ ${Math.ceil((new Date() - new Date(plant.date)) / (1000 * 60 * 60 * 24))} hari pemantauan`;
+
+    // Ambil data kelembapan dari API setiap 3 detik
+
+    async function fetchKelembapan() {
+      try {
+        const res = await fetch('https://monitoring-terong-default-rtdb.firebaseio.com/data_sensor/kelembapan.json');
+        const data = await res.json();
+        // Ambil nilai dari properti 'nilai'
+        updateKelembapan(typeof data.nilai === 'number' ? data.nilai : '--');
+      } catch (e) {
+        updateKelembapan('--');
+      }
+    }
+
+    function updateKelembapan(val) {
+      const persen = (typeof val === 'number') ? val : '--';
+      document.getElementById('kelembapanPersen').textContent = persen + '%';
+      document.getElementById('kelembapanBar').style.width = (typeof val === 'number' ? val : 0) + '%';
+      let status = '--', statusClass = 'text-gray-400';
+      if (typeof val === 'number') {
+        if (val >= 70 && val <= 80) {
+          status = 'Optimal'; statusClass = 'text-green-600';
+        } else if (val < 70) {
+          status = 'Kurang'; statusClass = 'text-yellow-500';
+        } else {
+          status = 'Terlalu Tinggi'; statusClass = 'text-red-500';
+        }
+      }
+      const statusSpan = document.getElementById('kelembapanStatus');
+      statusSpan.textContent = status;
+      statusSpan.className = statusClass + ' font-semibold';
+    }
+
+    fetchKelembapan();
+    setInterval(fetchKelembapan, 3000);
 
     function showManualModal() {
       document.getElementById('manualModal').classList.remove('hidden');
