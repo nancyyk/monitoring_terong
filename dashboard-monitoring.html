@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Dashboard Monitoring Terong</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -13,15 +13,16 @@
             'purple-main': '#5A2D9E',
             'purple-dark': '#4A1D8E',
             'purple-light': '#9F7AEA',
-            'purple-header': '#F3E8FF',
-            'orange-notif': '#FEF3C7'
+            'purple-header': '#F3E8FF'
           }
         }
       }
     }
   </script>
-</body>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
 <body class="flex h-screen bg-white">
+  <!-- Sidebar -->
   <div class="w-64 h-screen bg-purple-dark flex flex-col p-6">
     <div class="mb-10">
       <h2 class="text-xl font-bold text-white leading-tight">Monitoring Terong</h2>
@@ -29,32 +30,24 @@
     </div>
     <nav class="flex flex-col gap-4">
       <a href="index.html" class="flex items-center gap-3 px-4 py-3 bg-purple-main rounded-xl font-semibold text-white text-base shadow transition hover:bg-purple-dark">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
-          <path d="M3 10.5L12 4L21 10.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <rect x="7" y="13" width="10" height="7" rx="2" fill="white" stroke="#5A2D9E" stroke-width="2"/>
-        </svg>
         Beranda
       </a>
-      <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white text-base hover:bg-purple-main transition">
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
-          <path d="M4 19V5a2 2 0 012-2h10a2 2 0 012 2v14" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M4 19a2 2 0 002 2h10a2 2 0 002-2" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="8" y1="8" x2="16" y2="8" stroke="#9F7AEA" stroke-width="2" stroke-linecap="round"/>
-          <line x1="8" y1="12" x2="16" y2="12" stroke="#9F7AEA" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-        Panduan
+      <a href="tambah-tanaman.html" class="flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-white text-base hover:bg-purple-main transition">
+        Tambah Tanaman
       </a>
     </nav>
   </div>
 
+  <!-- Main Content -->
   <main class="flex-1 p-8 overflow-y-auto">
     <div class="mb-8">
       <h1 class="text-3xl font-bold text-purple-main mb-2">Dashboard Monitoring Terong</h1>
-      <p class="text-purple-light text-base">Terong ~ Jenis: Terong Hijau ~ 1 hari pemantauan</p>
+      <p id="plant-info" class="text-purple-light"></p>
     </div>
 
+    <!-- SENSOR -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-      <!-- Kelembapan Tanah (Statis dari API) -->
+      <!-- Kelembapan -->
       <div class="bg-white rounded-xl shadow p-6">
         <h2 class="font-bold text-purple-main mb-2">Kelembapan Tanah</h2>
         <div id="kelembapanPersen" class="text-5xl font-bold text-purple-main mb-2">--%</div>
@@ -62,119 +55,139 @@
           <div id="kelembapanBar" class="h-2 bg-purple-main rounded" style="width:0%"></div>
         </div>
         <div class="flex justify-between text-sm">
-          <span>Status: <span id="kelembapanStatus" class="text-green-600 font-semibold">--</span></span>
+          <span>Status: <span id="kelembapanStatus" class="text-gray-500 font-semibold">--</span></span>
           <span>Target: 70% - 80%</span>
         </div>
       </div>
-      <!-- Unsur Hara Tanah -->
+
+      <!-- pH Air -->
       <div class="bg-white rounded-xl shadow p-6">
-        <h2 class="font-bold text-purple-main mb-2">Unsur Hara Tanah</h2>
-        <div class="flex gap-6 text-3xl font-bold mb-2 justify-center">
-          <div class="flex flex-col items-center">
-            <span class="text-green-600">N</span>
-            <span class="text-sm text-green-600">Nitrogen Baik</span>
-          </div>
-          <div class="flex flex-col items-center">
-            <span class="text-yellow-500">P</span>
-            <span class="text-sm text-yellow-500">Fosfor Sedang</span>
-          </div>
-          <div class="flex flex-col items-center">
-            <span class="text-red-500">K</span>
-            <span class="text-sm text-red-500">Kalium Kurang</span>
-          </div>
+        <h3 class="text-lg font-bold text-purple-main mb-4">pH Air</h3>
+        <p id="ph-air" class="text-4xl font-extrabold text-purple-dark">0</p>
+        <p id="ph-status" class="mt-2 text-sm">Status: <span class="font-semibold">Loading...</span></p>
+        <div class="mt-3 w-full bg-purple-light/30 rounded-full h-2">
+          <div id="ph-bar" class="bg-purple-main h-2 rounded-full" style="width: 0%"></div>
         </div>
-        <div class="text-xs text-gray-600 bg-orange-notif rounded p-2">Rekomendasi: Tambahkan kalium untuk pertumbuhan secara optimal</div>
+        <p class="mt-2 text-sm text-gray-500">Target Optimal: 5.5 - 6.5</p>
       </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <!-- Kontrol Penyiraman Otomatis -->
-      <div class="bg-white rounded-xl shadow p-6 relative">
-        <h2 class="font-bold text-purple-main mb-2">Kontrol Penyiraman Otomatis</h2>
-        <div class="mb-4">
-          <button onclick="showManualModal()" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 font-semibold">Siram Sekarang</button>
-        </div>
-        <div class="flex items-center justify-between mb-2">
-          <span>Mode Otomatis</span>
-          <button onclick="showAutoModal()" class="w-10 h-6 bg-gray-200 rounded-full flex items-center">
-            <span class="w-6 h-6 bg-green-400 rounded-full transition-all"></span>
-          </button>
-        </div>
-        <div class="text-xs text-gray-600">
-          Jadwal: setiap 5 jam<br>
-          Durasi: 3 menit<br>
-          Penyiraman terakhir: 2 jam lalu
-        </div>
-      </div>
-      <!-- Riwayat Penyiraman -->
+    <!-- KONTROL PENYIRAMAN -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <!-- Manual -->
       <div class="bg-white rounded-xl shadow p-6">
-        <h2 class="font-bold text-purple-main mb-2">Riwayat Penyiraman</h2>
-        <ul class="mb-4 space-y-2">
-          <li class="flex justify-between text-sm"><span>Penyiraman otomatis</span><span class="text-green-600">Berhasil</span></li>
-          <li class="flex justify-between text-sm"><span>Penyiraman manual</span><span class="text-green-600">Berhasil</span></li>
-          <li class="flex justify-between text-sm"><span>Penyiraman otomatis</span><span class="text-green-600">Berhasil</span></li>
-          <li class="flex justify-between text-sm"><span>Penyiraman otomatis</span><span class="text-green-600">Berhasil</span></li>
-          <li class="flex justify-between text-sm"><span>Penyiraman otomatis</span><span class="text-green-600">Berhasil</span></li>
-        </ul>
+        <h2 class="font-bold text-purple-main mb-2">Kontrol Penyiraman Manual</h2>
+        <p class="mb-2">Status: <span id="penyiraman" class="font-bold">Loading...</span></p>
+        <button onclick="showManualModal()" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 font-semibold">Siram Sekarang</button>
+      </div>
+
+      <!-- Otomatis -->
+      <div class="bg-white rounded-xl shadow p-6">
+        <h2 class="font-bold text-purple-main mb-2">Pengaturan Penyiraman Otomatis</h2>
+        <label class="block mb-2 text-left font-medium">Jam Penyiraman</label>
+        <input type="time" id="autoTime" class="w-full border rounded p-2 mb-4">
+        <label class="block mb-2 text-left font-medium">Durasi Penyiraman (menit)</label>
+        <input type="number" id="autoDuration" class="w-full border rounded p-2 mb-4" placeholder="Contoh: 5">
+        <button onclick="setAutoWatering()" class="px-4 py-2 bg-purple-main text-white rounded-lg hover:bg-purple-dark font-semibold">Simpan Pengaturan</button>
+        <p id="autoStatus" class="mt-2 text-sm text-gray-600">Belum ada pengaturan</p>
       </div>
     </div>
 
-    <!-- Modal Siram Sekarang -->
-    <div id="manualModal" class="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50 hidden">
-      <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-md text-center">
-        <h3 class="font-bold text-purple-main text-xl mb-4">Siram Sekarang</h3>
-        <label class="block mb-2 text-left font-medium">Durasi Penyiraman (menit)</label>
-        <input type="number" id="manualDuration" class="w-full border rounded p-2 mb-4 placeholder-gray-500" placeholder="Contoh: 3 menit (&lt; 1 setmenit)">
-        <div class="flex justify-end gap-2">
-          <button onclick="hideManualModal()" class="px-4 py-2 rounded bg-gray-200 text-gray-700 font-semibold">Batal</button>
-          <button onclick="siramManual()" class="px-4 py-2 rounded bg-purple-main text-white font-semibold">Siram</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Modal Atur Jadwal -->
-    <div id="autoModal" class="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50 hidden">
-      <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-md text-center">
-        <h3 class="font-bold text-purple-main text-xl mb-4">Atur Jadwal Penyiraman Otomatis</h3>
-        <label class="block mb-2 text-left font-medium">Interval waktu (jam)</label>
-        <input type="number" id="autoInterval" class="w-full border rounded p-2 mb-4 placeholder-gray-500" placeholder="Contoh: 5 jam">
-        <label class="block mb-2 text-left font-medium">Durasi Penyiraman (menit)</label>
-        <input type="number" id="autoDuration" class="w-full border rounded p-2 mb-4 placeholder-gray-500" placeholder="Contoh: 3 menit (&lt; 1 setmenit)">
-        <div class="flex justify-end gap-2">
-          <button onclick="hideAutoModal()" class="px-4 py-2 rounded bg-gray-200 text-gray-700 font-semibold">Batal</button>
-          <button onclick="aturJadwal()" class="px-4 py-2 rounded bg-purple-main text-white font-semibold">Atur</button>
-        </div>
-      </div>
+    <!-- RIWAYAT -->
+    <div class="bg-white rounded-xl shadow p-6">
+      <h2 class="font-bold text-purple-main mb-2">Riwayat Penyiraman</h2>
+      <ul id="riwayat" class="mb-4 space-y-2 text-sm">
+        <li>Belum ada data</li>
+      </ul>
     </div>
   </main>
 
+  <!-- MODAL -->
+  <div id="manualModal" class="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-md text-center">
+      <h3 class="font-bold text-purple-main text-xl mb-4">Siram Sekarang</h3>
+      <label class="block mb-2 text-left font-medium">Durasi Penyiraman (menit)</label>
+      <input type="number" id="manualDuration" class="w-full border rounded p-2 mb-4" placeholder="Contoh: 3">
+      <div class="flex justify-end gap-2">
+        <button onclick="hideManualModal()" class="px-4 py-2 rounded bg-gray-200 text-gray-700 font-semibold">Batal</button>
+        <button onclick="siramManual()" class="px-4 py-2 rounded bg-purple-main text-white font-semibold">Siram</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    // === Info Tanaman ===
     let plants = JSON.parse(localStorage.getItem('plants') || '[]');
     const plantIndex = new URLSearchParams(window.location.search).get('index');
     const plant = plants[plantIndex];
+    if (plant) {
+      document.getElementById("plant-info").textContent =
+        `${plant.name} ~ Jenis: ${plant.type} ~ ${Math.ceil((new Date() - new Date(plant.date)) / (1000 * 60 * 60 * 24))} hari pemantauan`;
+    }
 
-    document.querySelector('main h1').textContent = `Dashboard Monitoring Terong`;
-    document.querySelector('main p').textContent = `${plant.name} ~ Jenis: ${plant.type} ~ ${Math.ceil((new Date() - new Date(plant.date)) / (1000 * 60 * 60 * 24))} hari pemantauan`;
-
-    // Ambil data kelembapan dari API setiap 3 detik
-
-    async function fetchKelembapan() {
+    // === Fetch Data Sensor ===
+    async function fetchSensorData() {
       try {
-        const res = await fetch('https://monitoring-terong-default-rtdb.firebaseio.com/data_sensor/kelembapan.json');
-        const data = await res.json();
-        // Ambil nilai dari properti 'nilai'
-        updateKelembapan(typeof data.nilai === 'number' ? data.nilai : '--');
+        // Coba ambil data dari Firebase
+        const kelembapanRes = await fetch('https://monitoring-terong-default-rtdb.firebaseio.com/data_sensor/kelembapan.json');
+        const penyiramanRes = await fetch('https://monitoring-terong-default-rtdb.firebaseio.com/data_sensor/penyiraman.json');
+        const phRes = await fetch('https://monitoring-terong-default-rtdb.firebaseio.com/data_sensor/ph.json');
+
+        // Parse data kelembapan
+        const kelembapanData = await kelembapanRes.json();
+        const kelembapan = (kelembapanData && typeof kelembapanData.nilai === 'number') ? kelembapanData.nilai : null;
+
+        // Parse data penyiraman
+        const penyiramanData = await penyiramanRes.json();
+        const penyiraman = (penyiramanData && typeof penyiramanData.status === 'number') ? penyiramanData.status : null;
+
+        // Parse data pH
+        const phData = await phRes.json();
+        const ph = (phData && typeof phData.nilai === 'number') ? phData.nilai : null;
+
+        // Update kelembapan
+        updateKelembapan(kelembapan);
+
+        // Update penyiraman
+        if (penyiraman !== null) {
+          document.getElementById("penyiraman").textContent = penyiraman === 1 ? "ON" : "OFF";
+        } else {
+          document.getElementById("penyiraman").textContent = "Loading...";
+        }
+
+        // Update pH air
+        if (ph !== null) {
+          document.getElementById("ph-air").textContent = ph.toFixed(1);
+          let statusPh = "";
+          if (ph < 5.5) statusPh = "Asam";
+          else if (ph > 6.5) statusPh = "Basa";
+          else statusPh = "Optimal";
+          document.getElementById("ph-status").innerHTML = "Status: <span class='font-semibold'>" + statusPh + "</span>";
+          document.getElementById("ph-bar").style.width = (ph/14)*100 + "%";
+        } else {
+          document.getElementById("ph-air").textContent = "0";
+          document.getElementById("ph-status").innerHTML = "Status: <span class='font-semibold'>Loading...</span>";
+          document.getElementById("ph-bar").style.width = "0%";
+        }
+
       } catch (e) {
-        updateKelembapan('--');
+        console.error("Gagal ambil data sensor:", e);
+        // Jika gagal, set ke default
+        updateKelembapan(null);
+        document.getElementById("penyiraman").textContent = "Loading...";
+        document.getElementById("ph-air").textContent = "0";
+        document.getElementById("ph-status").innerHTML = "Status: <span class='font-semibold'>Loading...</span>";
+        document.getElementById("ph-bar").style.width = "0%";
       }
     }
 
+    // === KELEMBAPAN TANAH ===
     function updateKelembapan(val) {
-      const persen = (typeof val === 'number') ? val : '--';
-      document.getElementById('kelembapanPersen').textContent = persen + '%';
-      document.getElementById('kelembapanBar').style.width = (typeof val === 'number' ? val : 0) + '%';
-      let status = '--', statusClass = 'text-gray-400';
-      if (typeof val === 'number') {
+      if (val !== null && typeof val === 'number') {
+        document.getElementById('kelembapanPersen').textContent = val + '%';
+        document.getElementById('kelembapanBar').style.width = val + '%';
+
+        let status = '--', statusClass = 'text-gray-400';
         if (val >= 70 && val <= 80) {
           status = 'Optimal'; statusClass = 'text-green-600';
         } else if (val < 70) {
@@ -182,44 +195,147 @@
         } else {
           status = 'Terlalu Tinggi'; statusClass = 'text-red-500';
         }
+
+        const statusSpan = document.getElementById('kelembapanStatus');
+        statusSpan.textContent = status;
+        statusSpan.className = statusClass + ' font-semibold';
+      } else {
+        // Default jika tidak ada data sensor
+        document.getElementById('kelembapanPersen').textContent = '--%';
+        document.getElementById('kelembapanBar').style.width = '0%';
+        const statusSpan = document.getElementById('kelembapanStatus');
+        statusSpan.textContent = 'Tidak Terdeteksi';
+        statusSpan.className = 'text-red-500 font-semibold';
       }
-      const statusSpan = document.getElementById('kelembapanStatus');
-      statusSpan.textContent = status;
-      statusSpan.className = statusClass + ' font-semibold';
     }
 
-    fetchKelembapan();
-    setInterval(fetchKelembapan, 3000);
+    // Jalankan fetch data
+    setInterval(fetchSensorData, 5000);
+    fetchSensorData();
 
-    function showManualModal() {
-      document.getElementById('manualModal').classList.remove('hidden');
+    // === Modal Penyiraman Manual ===
+    function showManualModal() { 
+      document.getElementById("manualModal").classList.remove("hidden"); 
     }
-    function hideManualModal() {
-      document.getElementById('manualModal').classList.add('hidden');
+    
+    function hideManualModal() { 
+      document.getElementById("manualModal").classList.add("hidden"); 
     }
-    function showAutoModal() {
-      document.getElementById('autoModal').classList.remove('hidden');
-    }
-    function hideAutoModal() {
-      document.getElementById('autoModal').classList.add('hidden');
-    }
-
+    
     function siramManual() {
-      const duration = document.getElementById('manualDuration').value;
-      if (duration) {
-        alert(`Penyiraman manual berhasil selama ${duration} menit!`);
+      const durasi = document.getElementById("manualDuration").value;
+      if (durasi && durasi > 0) {
+        alert(`Penyiraman manual berhasil selama ${durasi} menit!`);
         hideManualModal();
+        updateRiwayat("Penyiraman manual", `${durasi} menit - Berhasil`);
+        // Reset input
+        document.getElementById("manualDuration").value = "";
+      } else {
+        alert("Mohon masukkan durasi penyiraman yang valid!");
       }
     }
 
-    function aturJadwal() {
-      const interval = document.getElementById('autoInterval').value;
-      const duration = document.getElementById('autoDuration').value;
-      if (interval && duration) {
-        alert(`Jadwal otomatis diatur: Interval ${interval} jam, Durasi ${duration} menit!`);
-        hideAutoModal();
+    // === Penyiraman Otomatis ===
+    function setAutoWatering() {
+      const waktu = document.getElementById("autoTime").value;
+      const durasi = document.getElementById("autoDuration").value;
+      
+      if (waktu && durasi && durasi > 0) {
+        // Update status pengaturan otomatis
+        document.getElementById("autoStatus").textContent = 
+          `Diset untuk jam ${waktu} selama ${durasi} menit`;
+        
+        alert(`Penyiraman otomatis tersimpan: ${waktu} (${durasi} menit)`);
+        updateRiwayat("Pengaturan otomatis", `Jadwal ${waktu} (${durasi} menit)`);
+        
+        // Simpan ke localStorage untuk persistensi
+        const autoSettings = {
+          time: waktu,
+          duration: durasi,
+          setDate: new Date().toISOString()
+        };
+        localStorage.setItem('autoWateringSetting', JSON.stringify(autoSettings));
+      } else {
+        alert("Mohon isi jam & durasi penyiraman otomatis dengan benar!");
       }
     }
+
+    // === Load pengaturan otomatis saat halaman dimuat ===
+    function loadAutoWateringSetting() {
+      const saved = localStorage.getItem('autoWateringSetting');
+      if (saved) {
+        const settings = JSON.parse(saved);
+        document.getElementById("autoTime").value = settings.time;
+        document.getElementById("autoDuration").value = settings.duration;
+        document.getElementById("autoStatus").textContent = 
+          `Diset untuk jam ${settings.time} selama ${settings.duration} menit`;
+      }
+    }
+
+    // === Update Riwayat ===
+    function updateRiwayat(jenis, status) {
+      const now = new Date();
+      const timeString = now.toLocaleString('id-ID');
+      
+      const li = document.createElement("li");
+      li.className = "flex justify-between text-sm border-b pb-2";
+      li.innerHTML = `
+        <div>
+          <div class="font-medium">${jenis}</div>
+          <div class="text-xs text-gray-500">${timeString}</div>
+        </div>
+        <span class="text-green-600 font-medium">${status}</span>
+      `;
+      
+      const riwayat = document.getElementById("riwayat");
+      
+      // Hapus pesan "Belum ada data" jika ada
+      if (riwayat.children[0] && riwayat.children[0].textContent === "Belum ada data") {
+        riwayat.innerHTML = "";
+      }
+      
+      // Tambahkan riwayat baru di atas
+      riwayat.prepend(li);
+      
+      // Batasi riwayat maksimal 10 item
+      while (riwayat.children.length > 10) {
+        riwayat.removeChild(riwayat.lastChild);
+      }
+      
+      // Simpan riwayat ke localStorage
+      saveRiwayatToStorage();
+    }
+
+    // === Simpan dan load riwayat ===
+    function saveRiwayatToStorage() {
+      const riwayatElements = document.getElementById("riwayat").children;
+      const riwayatData = [];
+      
+      for (let element of riwayatElements) {
+        if (element.textContent !== "Belum ada data") {
+          riwayatData.push(element.outerHTML);
+        }
+      }
+      
+      localStorage.setItem('riwayatPenyiraman', JSON.stringify(riwayatData));
+    }
+
+    function loadRiwayatFromStorage() {
+      const saved = localStorage.getItem('riwayatPenyiraman');
+      if (saved) {
+        const riwayatData = JSON.parse(saved);
+        if (riwayatData.length > 0) {
+          const riwayat = document.getElementById("riwayat");
+          riwayat.innerHTML = riwayatData.join('');
+        }
+      }
+    }
+
+    // === Inisialisasi saat halaman dimuat ===
+    window.addEventListener('DOMContentLoaded', function() {
+      loadAutoWateringSetting();
+      loadRiwayatFromStorage();
+    });
   </script>
 </body>
 </html>
